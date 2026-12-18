@@ -271,6 +271,14 @@ static void test_misc(void) {
     CHECK(json_feed(&p, "[1,\n", 4) == JSON_OK);
     json_parser_where(&p, &line, &col);
     CHECK(line == 2 && col == 1);
+
+    /* NULL callback: documented validate-only mode, events dropped.
+     * Used to segfault in emit() on the first event. */
+    json_parser_init(&p, NULL, NULL);
+    CHECK(json_feed(&p, "{\"a\":[1,true,null,\"x\"]}", 23) == JSON_OK);
+    CHECK(json_finish(&p) == JSON_OK);
+    json_parser_init(&p, NULL, NULL);
+    CHECK(json_feed(&p, "[1,]", 4) == JSON_ERR_TRAILING_COMMA);
 }
 
 /* ---------- round trips ---------- */

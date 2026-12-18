@@ -81,6 +81,10 @@ static int fail(json_parser_t *p, json_err_t e) {
 
 static void emit(json_parser_t *p, json_ev_type_t type, const char *s, size_t n) {
     json_event_t ev;
+    /* A NULL callback is documented as allowed: validate-only parsing,
+     * events dropped. Guard here so every emit site gets it for free. */
+    if (!p->cb)
+        return;
     ev.type = type;
     ev.str = s;
     ev.len = n;
